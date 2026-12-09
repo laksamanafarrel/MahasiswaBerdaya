@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mahasiswa Berdaya - Platform Dana Darurat & Sharing UM</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        },
+                        emeraldCustom: {
+                            500: '#10b981',
+                            600: '#059669',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-brand-500 selection:text-white">
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('home')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-700 to-brand-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+                        <i class="fa-solid fa-hand-holding-heart text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-lg text-slate-900 tracking-tight leading-none block">Mahasiswa<span class="text-brand-600">Berdaya</span></span>
+                        <span class="text-[10px] font-semibold tracking-wider text-slate-500 uppercase block">Universitas Negeri Malang</span>
+                    </div>
+                </div>
+
+                <!-- Desktop Nav -->
+                <nav class="hidden md:flex space-x-1 items-center bg-slate-100/80 p-1.5 rounded-2xl border border-slate-200/50">
+                    <button onclick="switchTab('home')" id="nav-home" class="nav-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-200 text-brand-700 bg-white shadow-sm">
+                        <i class="fa-solid fa-house mr-1.5"></i> Beranda
+                    </button>
+                    <button onclick="switchTab('darurat')" id="nav-darurat" class="nav-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-200 text-slate-600 hover:text-brand-600">
+                        <i class="fa-solid fa-kit-medical mr-1.5 text-rose-500"></i> Ajukan Dana
+                    </button>
+                    <button onclick="switchTab('sharing')" id="nav-sharing" class="nav-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-200 text-slate-600 hover:text-brand-600">
+                        <i class="fa-solid fa-bowl-rice mr-1.5 text-emerald-500"></i> Food & Goods Sharing
+                    </button>
+                    <button onclick="switchTab('ledger')" id="nav-ledger" class="nav-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-200 text-slate-600 hover:text-brand-600">
+                        <i class="fa-solid fa-chart-line mr-1.5 text-amber-500"></i> Transparansi Kas
+                    </button>
+                    <button onclick="switchTab('gig')" id="nav-gig" class="nav-btn px-4 py-2 text-xs font-semibold rounded-xl transition-all duration-200 text-slate-600 hover:text-brand-600">
+                        <i class="fa-solid fa-briefcase mr-1.5 text-purple-500"></i> Student Gig
+                    </button>
+                </nav>
+
+                <!-- Auth/Quick Action Buttons -->
+                <div class="hidden sm:flex items-center space-x-3">
+                    <button onclick="openModal('modalSimulasi')" class="px-3.5 py-2 text-xs font-semibold text-slate-700 hover:text-brand-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+                        <i class="fa-solid fa-calculator mr-1"></i> Simulasi Talangan
+                    </button>
+                    <button onclick="switchTab('darurat')" class="px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 rounded-xl shadow-md shadow-brand-500/20 transition transform active:scale-95">
+                        Darurat Now!
+                    </button>
+                </div>
+
+                <!-- Mobile menu button -->
+                <div class="md:hidden flex items-center">
+                    <button onclick="toggleMobileMenu()" class="p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus:outline-none">
+                        <i class="fa-solid fa-bars text-xl" id="menu-icon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Nav Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-2">
+            <button onclick="switchTab('home')" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center">
+                <i class="fa-solid fa-house w-6 text-brand-600"></i> Beranda
+            </button>
+            <button onclick="switchTab('darurat')" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center">
+                <i class="fa-solid fa-kit-medical w-6 text-rose-500"></i> Ajukan Dana Darurat
+            </button>
+            <button onclick="switchTab('sharing')" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center">
+                <i class="fa-solid fa-bowl-rice w-6 text-emerald-500"></i> Food & Goods Sharing
+            </button>
+            <button onclick="switchTab('ledger')" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center">
+                <i class="fa-solid fa-chart-line w-6 text-amber-500"></i> Transparansi Kas
+            </button>
+            <button onclick="switchTab('gig')" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center">
+                <i class="fa-solid fa-briefcase w-6 text-purple-500"></i> Student Gig
+            </button>
+            <button onclick="openModal('modalSimulasi')" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 flex items-center">
+                <i class="fa-solid fa-calculator w-6 text-blue-500"></i> Kalkulator Talangan
+            </button>
+        </div>
+    </header>
+
+    <!-- NOTIFICATION TOAST -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center space-x-3 border border-slate-700">
+            <i class="fa-solid fa-circle-check text-emerald-400 text-lg" id="toast-icon"></i>
+            <span id="toast-message" class="text-xs sm:text-sm font-medium">Pesan notifikasi</span>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-grow">
+
+        <!-- ================= PAGE 1: HOME ================= -->
+        <section id="page-home" class="page-content">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden bg-gradient-to-b from-brand-50 via-white to-slate-50 pt-10 pb-16 sm:pt-16 sm:pb-24 border-b border-slate-100">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                    <div class="grid lg:grid-cols-12 gap-12 items-center">
+                        <div class="lg:col-span-7 text-center lg:text-left">
+                            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-100/80 text-brand-800 text-xs font-bold tracking-wide uppercase mb-6 border border-brand-200">
+                                <span class="w-2 h-2 rounded-full bg-brand-600 animate-pulse"></span>
+                                Solusi Gotong Royong Digital UM
+                            </span>
+                            <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight sm:leading-tight mb-6">
+                                Jaring Pengaman Finansial & Surplus Logistik <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-600 to-indigo-600">Mahasiswa UM</span>
+                            </h1>
+                            <p class="text-sm sm:text-lg text-slate-600 mb-8 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+                                Mengatasi krisis dana darurat dan kehabisan uang makan tanpa terjebak Pinjol. Transparan, berbasis solidaritas peer-to-peer, serta terintegrasi dengan perantara donasi bahan makanan.
+                            </p>
+                            <div class="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
+                                <button onclick="switchTab('darurat')" class="px-6 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-lg shadow-brand-500/25 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-hand-holding-dollar"></i> Ajukan Dana Darurat
+                                </button>
+                                <button onclick="switchTab('sharing')" class="px-6 py-3.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm border border-slate-200 shadow-sm transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-utensils text-emerald-500"></i> Cari & Donasi Makanan
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Live Stats Card -->
+                        <div class="lg:col-span-5">
+                            <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-xl border border-slate-100 relative">
+                                <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
+                                    <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                                        <i class="fa-solid fa-chart-pie text-brand-600"></i> Statistik Ekosistem Aktif
+                                    </h3>
+                                    <span class="text-[11px] font-semibold bg-emerald-50 text-emerald-600 px-2.5 py-1 rounded-lg border border-emerald-100">Live Data</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4 mb-6">
+                                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                                        <span class="text-xs font-semibold text-slate-500 block mb-1">Total Kas Tersedia</span>
+                                        <span class="text-xl sm:text-2xl font-extrabold text-brand-600" id="stat-kas">Rp 8.450.000</span>
+                                    </div>
+                                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                                        <span class="text-xs font-semibold text-slate-500 block mb-1">Bantuan Tersalurkan</span>
+                                        <span class="text-xl sm:text-2xl font-extrabold text-emerald-600" id="stat-bantuan">48 Klaim</span>
+                                    </div>
+                                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                                        <span class="text-xs font-semibold text-slate-500 block mb-1">Paket Logistik Shared</span>
+                                        <span class="text-xl sm:text-2xl font-extrabold text-amber-600" id="stat-logistik">132 Porsi</span>
+                                    </div>
+                                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                                        <span class="text-xs font-semibold text-slate-500 block mb-1">Tingkat Kelancaran</span>
+                                        <span class="text-xl sm:text-2xl font-extrabold text-indigo-600">98.2%</span>
+                                    </div>
+                                </div>
+                                <div class="p-3.5 bg-brand-50 rounded-xl border border-brand-100 text-xs text-brand-800 flex items-center justify-between">
+                                    <span class="font-medium"><i class="fa-solid fa-shield-halved mr-1.5"></i> Transparansi Kas Terbuka Real-Time</span>
+                                    <button onclick="switchTab('ledger')" class="underline font-bold hover:text-brand-900">Lihat Ledger</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Survey Insights Highlight Section -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <div class="text-center max-w-3xl mx-auto mb-12">
+                    <span class="text-xs font-bold text-brand-600 uppercase tracking-wider mb-2 block">Berbasis Data Survei Mahasiswa UM</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Mengapa Platform Ini Diperlukan?</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-2">Berdasarkan riset kebutuhan mendesak pada puluhan mahasiswa di berbagai fakultas Universitas Negeri Malang.</p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-6 sm:gap-8">
+                    <!-- Card 1 -->
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                        <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center text-xl font-bold mb-5">
+                            <i class="fa-solid fa-utensils"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">Kerentanan Makan Harian</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            Mayoritas mahasiswa kos terpaksa menahan lapar atau berhemat ekstrem saat kiriman uang terlambat. Platform menyediakan voucher kantin digital instan.
+                        </p>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center text-xl font-bold mb-5">
+                            <i class="fa-solid fa-screwdriver-wrench"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">Darurat Alat Kuliah & Medis</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            Laptop rusak mendadak jelang UAS atau butuh obat darurat. Bantuan disalurkan langsung ke penyedia jasa (*Pay-Direct-to-Vendor*) untuk pencegahan *fraud*.
+                        </p>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-500 flex items-center justify-center text-xl font-bold mb-5">
+                            <i class="fa-solid fa-box-open"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">Surplus Logistik Berkelanjutan</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            Bahan makanan sisa kos atau alat layak pakai yang mubazir dapat didonasikan melalui titik *Drop-off* Kampus UM atau Kulkas Kejujuran.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Program Pillars Section -->
+            <div class="bg-slate-900 text-white py-16">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
+                        <div>
+                            <span class="text-xs font-bold text-brand-400 uppercase tracking-wider block mb-2">Sistem Keuangan Anti-Minus</span>
+                            <h2 class="text-2xl sm:text-3xl font-bold">Skema Pendanaan Berkelanjutan</h2>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-400 max-w-md mt-4 md:mt-0">
+                            Mengombinasikan gotong royong iuran mikro, talangan tanpa bunga (0%), hibah musibah murni, serta monetisasi kerja paruh waktu mahasiswa.
+                        </p>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700">
+                            <i class="fa-solid fa-percent text-2xl text-brand-400 mb-4"></i>
+                            <h4 class="font-bold text-base mb-1">Talangan 0% Bunga</h4>
+                            <p class="text-xs text-slate-400">Pengembalian cicilan fleksibel sesuai kemampuan mahasiswa setelah kiriman tiba.</p>
+                        </div>
+                        <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700">
+                            <i class="fa-solid fa-ticket text-2xl text-rose-400 mb-4"></i>
+                            <h4 class="font-bold text-base mb-1">Non-Cash Voucher</h4>
+                            <p class="text-xs text-slate-400">Penyaluran voucher kantin mitra & pembayaran langsung ke klinik/tempat servis.</p>
+                        </div>
+                        <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700">
+                            <i class="fa-solid fa-handshake text-2xl text-emerald-400 mb-4"></i>
+                            <h4 class="font-bold text-base mb-1">Iuran Mikro Sukarela</h4>
+                            <p class="text-xs text-slate-400">Kas gotong royong rutin Rp5.000/bulan dari keanggotaan mahasiswa pemberdaya.</p>
+                        </div>
+                        <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700">
+                            <i class="fa-solid fa-user-gear text-2xl text-purple-400 mb-4"></i>
+                            <h4 class="font-bold text-base mb-1">Integrasi Student Gig</h4>
+                            <p class="text-xs text-slate-400">Mahasiswa penerima pinjaman bisa mengambil tugas kampus ringan untuk melunasi.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PAGE 2: PENGANJUAN DANA DARURAT ================= -->
+        <section id="page-darurat" class="page-content hidden">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 py-10">
+                <div class="text-center mb-8">
+                    <span class="text-xs font-bold text-rose-600 bg-rose-50 px-3 py-1 rounded-full border border-rose-100 uppercase tracking-wider">Layanan Kedaruratan Kampus</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Formulir Pengajuan Dana Darurat</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">Verifikasi cepat & penyaluran transparan. Khusus Mahasiswa Universitas Negeri Malang.</p>
+                </div>
+
+                <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden">
+                    <div class="bg-slate-900 px-6 py-4 text-white flex justify-between items-center">
+                        <span class="text-xs font-semibold flex items-center gap-2">
+                            <i class="fa-solid fa-lock text-emerald-400"></i> Sistem Verifikasi Mahasiswa Aktif
+                        </span>
+                        <span class="text-[11px] bg-slate-800 px-2.5 py-1 rounded-lg text-slate-300">Plafon Maks: Rp 500.000</span>
+                    </div>
+
+                    <form id="formPengajuanDana" onsubmit="handlePengajuanDana(event)" class="p-6 sm:p-8 space-y-6">
+                        <div class="grid sm:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Nama Lengkap Mahasiswa *</label>
+                                <input type="text" required placeholder="Contoh: Salsa Monika Dea" class="w-full px-4 py-3 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-2">NIM / ID Mahasiswa UM *</label>
+                                <input type="text" required placeholder="Contoh: 250612625103" class="w-full px-4 py-3 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50">
+                            </div>
+                        </div>
+
+                        <div class="grid sm:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Fakultas / Program Studi *</label>
+                                <select required class="w-full px-4 py-3 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50">
+                                    <option value="">-- Pilih Fakultas --</option>
+                                    <option>FIK - Fakultas Ilmu Keolahragaan</option>
+                                    <option>FIP - Fakultas Ilmu Pendidikan</option>
+                                    <option>FT - Fakultas Teknik</option>
+                                    <option>FEB - Fakultas Ekonomi dan Bisnis</option>
+                                    <option>FV - Fakultas Vokasi</option>
+                                    <option>FMIPA - Fakultas MIPA</option>
+                                    <option>FS - Fakultas Sastra</option>
+                                    <option>FIS - Fakultas Ilmu Sosial</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Nomor WhatsApp Aktif *</label>
+                                <input type="tel" required placeholder="08xxxxxxxxxx" class="w-full px-4 py-3 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50">
+                            </div>
+                        </div>
+
+                        <!-- Kategori Kedaruratan -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Kategori Kedaruratan *</label>
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <label class="flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-brand-500 bg-slate-50 cursor-pointer transition">
+                                    <input type="radio" name="kategori_darurat" value="Makan" required class="text-brand-600 focus:ring-brand-500">
+                                    <span class="ml-3 text-xs font-semibold text-slate-800">Uang Makan / Sembako (Voucher Kantin)</span>
+                                </label>
+                                <label class="flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-brand-500 bg-slate-50 cursor-pointer transition">
+                                    <input type="radio" name="kategori_darurat" value="Medis" class="text-brand-600 focus:ring-brand-500">
+                                    <span class="ml-3 text-xs font-semibold text-slate-800">Biaya Medis / Obat Klinik Darurat</span>
+                                </label>
+                                <label class="flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-brand-500 bg-slate-50 cursor-pointer transition">
+                                    <input type="radio" name="kategori_darurat" value="Servis" class="text-brand-600 focus:ring-brand-500">
+                                    <span class="ml-3 text-xs font-semibold text-slate-800">Servis Alat Kuliah (Laptop/Alat)</span>
+                                </label>
+                                <label class="flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-brand-500 bg-slate-50 cursor-pointer transition">
+                                    <input type="radio" name="kategori_darurat" value="Registrasi" class="text-brand-600 focus:ring-brand-500">
+                                    <span class="ml-3 text-xs font-semibold text-slate-800">Cicilan / Registrasi Kuliah Mendesak</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Nominal & Skema -->
+                        <div class="grid sm:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Nominal Dana Dibutuhkan (Rp) *</label>
+                                <input type="number" required max="500000" placeholder="Maksimal Rp 500.000" class="w-full px-4 py-3 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50">
+                                <span class="text-[11px] text-slate-500 mt-1 block">Batas maksimal pengajuan otomatis disesuaikan.</span>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Skema Pengembalian *</label>
+                                <select required class="w-full px-4 py-3 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50">
+                                    <option value="Pinjaman 0%">Pinjaman Talangan 0% (Cicilan Fleksibel)</option>
+                                    <option value="Student Gig">Pelunasan via Student Gig (Kerja Paruh Waktu)</option>
+                                    <option value="Hibah">Dana Talangan Murni / Hibah (Kasus Berat/Musibah)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Alasan & Kronologi Singkat *</label>
+                            <textarea required rows="3" placeholder="Jelaskan alasan mendesak pengajuan dana darurat Anda..." class="w-full px-4 py-3 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500 bg-slate-50/50"></textarea>
+                        </div>
+
+                        <div class="p-4 bg-amber-50 rounded-2xl border border-amber-200 text-amber-900 text-xs leading-relaxed flex items-start gap-3">
+                            <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base mt-0.5"></i>
+                            <div>
+                                <strong class="font-bold">Ketentuan Verifikasi:</strong> Pengajuan akan diverifikasi oleh Tim Pengurus & Ketua Hima/RT Kos. Untuk menjaga amanah kas, penyaluran diutamakan berupa **Voucher Digital Kantin / Pembayaran Langsung ke Vendor Jasa**.
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-4 bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-brand-800 text-white font-bold text-sm rounded-2xl shadow-lg shadow-brand-500/25 transition transform active:scale-[0.99]">
+                            Kirim Pengajuan Dana Darurat
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PAGE 3: FOOD & GOODS SHARING ================= -->
+        <section id="page-sharing" class="page-content hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                <!-- Header -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between pb-8 border-b border-slate-200 mb-8 gap-4">
+                    <div>
+                        <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-100 uppercase tracking-wider">Circular Economy & Social Hub</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Food & Goods Sharing Hub</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">Platform perantara donasi bahan masakan sisa, sembako, dan alat kos antar-mahasiswa UM.</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <button onclick="openModal('modalDonasiBarang')" class="px-5 py-3 bg-emeraldCustom-600 hover:bg-emeraldCustom-500 text-white font-bold text-xs sm:text-sm rounded-2xl shadow-md transition flex items-center gap-2">
+                            <i class="fa-solid fa-plus-circle"></i> Donasikan Logistik / Makanan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Drop-off Point Location Cards -->
+                <div class="bg-gradient-to-r from-emerald-900 to-slate-900 text-white p-6 rounded-3xl shadow-lg mb-10">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-base flex items-center gap-2">
+                            <i class="fa-solid fa-location-dot text-emerald-400"></i> Titik Penitipan / Drop-Off Point Resmi UM
+                        </h3>
+                        <span class="text-xs bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full border border-emerald-500/30">4 Lokasi Aktif</span>
+                    </div>
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                        <div class="bg-white/10 p-3.5 rounded-xl border border-white/10">
+                            <div class="font-bold text-white mb-1"><i class="fa-solid fa-building-columns mr-1 text-emerald-400"></i> Posko FIK & FIP UM</div>
+                            <div class="text-slate-300">Gedung Sekretariat Hima Kesmas / PGSD</div>
+                        </div>
+                        <div class="bg-white/10 p-3.5 rounded-xl border border-white/10">
+                            <div class="font-bold text-white mb-1"><i class="fa-solid fa-utensils mr-1 text-emerald-400"></i> Kantin Pusat UM</div>
+                            <div class="text-slate-300">Rak "Kulkas Kejujuran" Samping Kasir Utama</div>
+                        </div>
+                        <div class="bg-white/10 p-3.5 rounded-xl border border-white/10">
+                            <div class="font-bold text-white mb-1"><i class="fa-solid fa-house-user mr-1 text-emerald-400"></i> Area Sumbersari Kos</div>
+                            <div class="text-slate-300">Posko Mitra Mahasiswa Berdaya Jl. Sumbersari Gang 4</div>
+                        </div>
+                        <div class="bg-white/10 p-3.5 rounded-xl border border-white/10">
+                            <div class="font-bold text-white mb-1"><i class="fa-solid fa-house-chimney mr-1 text-emerald-400"></i> Area Bendungan & Ambarawa</div>
+                            <div class="text-slate-300">Warkop Mitra Mahasiswa Berdaya (24 Jam)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feed Items Shared -->
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="font-bold text-slate-900 text-lg">Daftar Bahan & Barang Available</h3>
+                    <div class="flex items-center gap-2">
+                        <button onclick="filterItems('all')" class="item-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white">Semua</button>
+                        <button onclick="filterItems('makanan')" class="item-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">Bahan Makanan</button>
+                        <button onclick="filterItems('barang')" class="item-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">Alat Kos & Buku</button>
+                    </div>
+                </div>
+
+                <!-- Grid Logistik -->
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" id="gridSharingItems">
+                    <!-- Cards will be populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PAGE 4: TRANSPARANSI LEDGER KAS ================= -->
+        <section id="page-ledger" class="page-content hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                <div class="text-center max-w-3xl mx-auto mb-10">
+                    <span class="text-xs font-bold text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-100 uppercase tracking-wider">Open Financial Governance</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Live Ledger Transparansi Kas</h2>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-1">Laporan arus kas terbuka real-time untuk membangun kepercayaan seluruh mahasiswa, alumni, dan pihak sponsor.</p>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="grid sm:grid-cols-3 gap-6 mb-10">
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-slate-500 uppercase">Total Pemasukan Kas</span>
+                            <div class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs"><i class="fa-solid fa-arrow-down-left"></i></div>
+                        </div>
+                        <div class="text-2xl font-extrabold text-slate-900">Rp 14.500.000</div>
+                        <span class="text-[11px] text-slate-500 mt-1 block">Dari Iuran Mikro & CSR Mitra Kampus</span>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-slate-500 uppercase">Total Bantuan Disalurkan</span>
+                            <div class="w-8 h-8 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center text-xs"><i class="fa-solid fa-arrow-up-right"></i></div>
+                        </div>
+                        <div class="text-2xl font-extrabold text-slate-900">Rp 6.050.000</div>
+                        <span class="text-[11px] text-slate-500 mt-1 block">48 Klaim Kedaruratan Terverifikasi</span>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-slate-500 uppercase">Saldo Kas Bersih Aktif</span>
+                            <div class="w-8 h-8 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center text-xs"><i class="fa-solid fa-vault"></i></div>
+                        </div>
+                        <div class="text-2xl font-extrabold text-brand-600">Rp 8.450.000</div>
+                        <span class="text-[11px] text-emerald-600 font-semibold mt-1 block"><i class="fa-solid fa-circle-check"></i> Audit Internal Sesuai</span>
+                    </div>
+                </div>
+
+                <!-- Table Ledger -->
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-200/80 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                        <h3 class="font-bold text-slate-900 text-sm">Riwayat Transaksi Terakhir</h3>
+                        <span class="text-xs text-slate-500">Diupdate Otomatis Sistem</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-100/70 text-slate-600 font-bold uppercase tracking-wider">
+                                <tr>
+                                    <th class="px-6 py-3.5">Tanggal</th>
+                                    <th class="px-6 py-3.5">Tipe Transaksi</th>
+                                    <th class="px-6 py-3.5">Keterangan / Penerima</th>
+                                    <th class="px-6 py-3.5">Nominal (Rp)</th>
+                                    <th class="px-6 py-3.5">Status Audit</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-700" id="tableLedgerBody">
+                                <!-- Data populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= PAGE 5: STUDENT GIG ================= -->
+        <section id="page-gig" class="page-content hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+                <div class="flex flex-col md:flex-row md:items-center justify-between pb-8 border-b border-slate-200 mb-8 gap-4">
+                    <div>
+                        <span class="text-xs font-bold text-purple-600 bg-purple-50 px-3 py-1 rounded-full border border-purple-100 uppercase tracking-wider">Kemandirian Finansial Mahasiswa</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Student Gig & Kerja Paruh Waktu</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">Ambil tugas kerja paruh waktu di lingkungan UM untuk melunasi talangan atau menambah uang saku mandiri.</p>
+                    </div>
+                </div>
+
+                <!-- Gig Grid -->
+                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" id="gridGigs">
+                    <!-- Content injected by JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-slate-400 text-xs border-t border-slate-800 py-12 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div class="md:col-span-2">
+                    <div class="flex items-center space-x-2 text-white font-bold text-base mb-3">
+                        <i class="fa-solid fa-hand-holding-heart text-brand-500"></i>
+                        <span>MahasiswaBerdaya UM</span>
+                    </div>
+                    <p class="text-slate-400 leading-relaxed max-w-sm mb-4">
+                        Inovasi platform jaring pengaman sosial dan redistribusi surplus logistik berbasis digital untuk mahasiswa Universitas Negeri Malang.
+                    </p>
+                    <span class="text-[11px] text-slate-500">Tugas Manajemen Inovasi - Universitas Negeri Malang</span>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-3 uppercase tracking-wider text-[11px]">Navigasi Cepat</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" onclick="switchTab('home')" class="hover:text-white transition">Beranda Utama</a></li>
+                        <li><a href="#" onclick="switchTab('darurat')" class="hover:text-white transition">Pengajuan Dana Darurat</a></li>
+                        <li><a href="#" onclick="switchTab('sharing')" class="hover:text-white transition">Food & Goods Sharing</a></li>
+                        <li><a href="#" onclick="switchTab('ledger')" class="hover:text-white transition">Live Transparansi Kas</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-3 uppercase tracking-wider text-[11px]">Mitra & Kampus</h4>
+                    <p class="text-slate-400 mb-2">BEM UM & Kantin Mitra Kampus</p>
+                    <p class="text-slate-400">Jl. Semarang No.5, Sumbersari, Kec. Lowokwaru, Kota Malang, Jawa Timur</p>
+                </div>
+            </div>
+            <div class="pt-8 border-t border-slate-800 text-center text-slate-500">
+                <p>© 2026 Tim Manajemen Inovasi Mahasiswa Berdaya UM. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL SIMULASI TALANGAN -->
+    <div id="modalSimulasi" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 relative animate-in fade-in zoom-in duration-200">
+            <button onclick="closeModal('modalSimulasi')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-calculator"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-900 text-base">Kalkulator Talangan 0%</h3>
+                    <p class="text-xs text-slate-500">Simulasi cicilan tanpa bunga tambahan</p>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nominal Pinjaman (Rp)</label>
+                    <input type="number" id="simNominal" value="300000" oninput="hitungSimulasi()" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tenor Pengembalian (Bulan)</label>
+                    <select id="simTenor" onchange="hitungSimulasi()" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="1">1 Bulan (Selesai Kiriman Datang)</option>
+                        <option value="2">2 Bulan</option>
+                        <option value="3">3 Bulan</option>
+                    </select>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+                    <div class="flex justify-between text-xs text-slate-600">
+                        <span>Bunga & Biaya Admin:</span>
+                        <span class="font-bold text-emerald-600">Rp 0 (0%)</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-600">
+                        <span>Cicilan per Bulan:</span>
+                        <span class="font-extrabold text-slate-900" id="simResult">Rp 300.000 / bln</span>
+                    </div>
+                </div>
+                <button onclick="closeModal('modalSimulasi'); switchTab('darurat');" class="w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs rounded-xl shadow-md transition">
+                    Lanjut Pengajuan Dana
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DONASI BARANG -->
+    <div id="modalDonasiBarang" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 relative">
+            <button onclick="closeModal('modalDonasiBarang')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-box-open"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-900 text-base">Donasikan Logistik / Bahan Makanan</h3>
+                    <p class="text-xs text-slate-500">Bantu sesama mahasiswa UM di sekitar kos</p>
+                </div>
+            </div>
+
+            <form onsubmit="handleDonasiBarang(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Bahan / Barang *</label>
+                    <input type="text" id="donasiNamaBarang" required placeholder="Contoh: Beras 2kg / Telur 1/2 Kg / Rice Cooker Bekas" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kategori *</label>
+                        <select id="donasiKategori" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="makanan">Bahan Makanan / Sembako</option>
+                            <option value="barang">Alat Kos / Buku / Barang</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Lokasi Penitipan / Drop-Off *</label>
+                        <select id="donasiLokasi" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option>Posko FIK & FIP UM</option>
+                            <option>Kantin Pusat UM (Kulkas Kejujuran)</option>
+                            <option>Area Sumbersari Gang 4</option>
+                            <option>Warkop Bendungan (24 Jam)</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kontak Pendonasinya (WhatsApp) *</label>
+                    <input type="tel" id="donasiKontak" required placeholder="08xxxxxxxxxx" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <button type="submit" class="w-full py-3 bg-emeraldCustom-600 hover:bg-emeraldCustom-500 text-white font-bold text-xs rounded-xl shadow-md transition">
+                    Posting Logistik Donasi
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Sample Data Initializations
+        let sharingItems = [
+            {
+                id: 1,
+                title: "Beras Sembako 3 Kg & Mie Instan",
+                category: "makanan",
+                donator: "Kiki (Kesmas 2025)",
+                location: "Posko FIK UM",
+                status: "Tersedia",
+                badgeColor: "bg-emerald-50 text-emerald-600",
+                date: "Hari Ini"
+            },
+            {
+                id: 2,
+                title: "Kompor Listrik Kos & Wajan Bekas",
+                category: "barang",
+                donator: "Adhif (FIK 2025)",
+                location: "Area Sumbersari Gang 4",
+                status: "Tersedia",
+                badgeColor: "bg-emerald-50 text-emerald-600",
+                date: "Kemarin"
+            },
+            {
+                id: 3,
+                title: "Modul Bimbingan Konseling & Buku Kuliah",
+                category: "barang",
+                donator: "Nif (FIP 2026)",
+                location: "Posko FIP UM",
+                status: "Tersedia",
+                badgeColor: "bg-emerald-50 text-emerald-600",
+                date: "2 Hari Lalu"
+            },
+            {
+                id: 4,
+                title: "Telur Ayam 1/2 Kg & Bumbu Dapur LENGKAP",
+                category: "makanan",
+                donator: "Vinnnz (Kesmas 2025)",
+                location: "Warkop Bendungan (Kulkas Kejujuran)",
+                status: "Tersedia",
+                badgeColor: "bg-emerald-50 text-emerald-600",
+                date: "Hari Ini"
+            }
+        ];
+
+        const ledgerTransactions = [
+            { date: "11/11/2026", type: "Pemasukan", desc: "Alokasi Dana Hibah CSR Bank Mitra UM", amount: "+ Rp 2.500.000", status: "Verified" },
+            { date: "10/11/2026", type: "Pengeluaran", desc: "Voucher Makan Kantin (Penerima NIM 25061...)", amount: "- Rp 150.000", status: "Verified" },
+            { date: "08/11/2026", type: "Pengeluaran", desc: "Bayar Langsung Servis Laptop (Tukang Servis Kampus)", amount: "- Rp 350.000", status: "Verified" },
+            { date: "05/11/2026", type: "Pemasukan", desc: "Pelunasan Talangan 0% (Mahasiswa FIK 2025)", amount: "+ Rp 300.000", status: "Verified" },
+            { date: "02/11/2026", type: "Pemasukan", desc: "Iuran Gotong Royong Anggota Pemberdaya Bulan Nov", amount: "+ Rp 450.000", status: "Verified" }
+        ];
+
+        const gigsData = [
+            { title: "Asisten Operasional Kantin Kampus", pay: "Rp 35.000 / Jam", unit: "Kantin Pusat UM", desc: "Membantu operasional kasir & pengemasan jam makan siang." },
+            { title: "Input Data Rekapitulasi Hima", pay: "Rp 150.000 / Project", unit: "Sekretariat FIK UM", desc: "Pengerjaan santai rekap data kegiatan mahasiswa." },
+            { title: "Relawan Tim Logistik Mahasiswa Berdaya", pay: "Voucher Sembako & Sertifikat", unit: "Mahasiswa Berdaya", desc: "Membantu penyaluran drop-off makanan ke kos-kosan." }
+        ];
+
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            document.querySelectorAll('.page-content').forEach(page => page.classList.add('hidden'));
+            const selectedPage = document.getElementById(`page-${tabId}`);
+            if (selectedPage) selectedPage.classList.remove('hidden');
+
+            // Update Nav Active Styling
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-brand-700', 'bg-white', 'shadow-sm');
+                btn.classList.add('text-slate-600');
+            });
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.add('text-brand-700', 'bg-white', 'shadow-sm');
+                activeBtn.classList.remove('text-slate-600');
+            }
+
+            // Close mobile menu if open
+            document.getElementById('mobile-menu').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Render Functions
+        function renderSharingItems(items = sharingItems) {
+            const grid = document.getElementById('gridSharingItems');
+            if (!grid) return;
+            grid.innerHTML = items.map(item => `
+                <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg ${item.badgeColor}">${item.category === 'makanan' ? 'Bahan Makanan' : 'Alat / Barang'}</span>
+                            <span class="text-[11px] text-slate-400">${item.date}</span>
+                        </div>
+                        <h4 class="font-bold text-slate-900 text-base mb-2">${item.title}</h4>
+                        <div class="space-y-1 text-xs text-slate-500 mb-4">
+                            <p><i class="fa-solid fa-user text-slate-400 mr-1.5"></i> Donatur: ${item.donator}</p>
+                            <p><i class="fa-solid fa-location-dot text-rose-500 mr-1.5"></i> Drop-Off: <strong class="text-slate-700">${item.location}</strong></p>
+                        </div>
+                    </div>
+                    <button onclick="claimItem('${item.title}', '${item.location}')" class="w-full py-2.5 bg-slate-900 hover:bg-brand-600 text-white font-bold text-xs rounded-xl transition">
+                        Ambil / Minta Barang Ini
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderLedger() {
+            const tbody = document.getElementById('tableLedgerBody');
+            if (!tbody) return;
+            tbody.innerHTML = ledgerTransactions.map(t => `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="px-6 py-4 font-semibold text-slate-900">${t.date}</td>
+                    <td class="px-6 py-4">
+                        <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${t.type === 'Pemasukan' ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}">${t.type}</span>
+                    </td>
+                    <td class="px-6 py-4 font-medium">${t.desc}</td>
+                    <td class="px-6 py-4 font-bold ${t.type === 'Pemasukan' ? 'text-emerald-600' : 'text-slate-900'}">${t.amount}</td>
+                    <td class="px-6 py-4"><span class="text-emerald-600 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i>${t.status}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function renderGigs() {
+            const grid = document.getElementById('gridGigs');
+            if (!grid) return;
+            grid.innerHTML = gigsData.map(g => `
+                <div class="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <span class="text-[10px] font-bold text-purple-600 bg-purple-50 px-2.5 py-1 rounded-lg uppercase tracking-wider mb-3 inline-block">${g.unit}</span>
+                        <h4 class="font-bold text-slate-900 text-base mb-1">${g.title}</h4>
+                        <p class="text-xs text-slate-500 mb-4">${g.desc}</p>
+                    </div>
+                    <div>
+                        <div class="text-sm font-extrabold text-slate-900 mb-3">${g.pay}</div>
+                        <button onclick="showToast('Lamaran Student Gig berhasil dikirim ke Pengurus Hima!')" class="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-xl transition">
+                            Ambil Pekerjaan Ini
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Action Handlers
+        function filterItems(type) {
+            if (type === 'all') renderSharingItems(sharingItems);
+            else renderSharingItems(sharingItems.filter(i => i.category === type));
+        }
+
+        function claimItem(title, loc) {
+            showToast(`Permintaan untuk "${title}" telah dikirim. Silakan ambil di ${loc}.`);
+        }
+
+        function handlePengajuanDana(e) {
+            e.preventDefault();
+            showToast("Pengajuan Dana Darurat Berhasil Dikirim! Tim Verifikator UM akan menghubungi via WA.");
+            e.target.reset();
+            setTimeout(() => switchTab('home'), 1500);
+        }
+
+        function handleDonasiBarang(e) {
+            e.preventDefault();
+            const nama = document.getElementById('donasiNamaBarang').value;
+            const kat = document.getElementById('donasiKategori').value;
+            const lok = document.getElementById('donasiLokasi').value;
+
+            sharingItems.unshift({
+                id: Date.now(),
+                title: nama,
+                category: kat,
+                donator: "Mahasiswa UM",
+                location: lok,
+                status: "Tersedia",
+                badgeColor: "bg-emerald-50 text-emerald-600",
+                date: "Baru Saja"
+            });
+
+            renderSharingItems();
+            closeModal('modalDonasiBarang');
+            showToast("Terima kasih! Logistik donasi Anda berhasil terposting.");
+            e.target.reset();
+        }
+
+        // Modal Helpers
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        function hitungSimulasi() {
+            const nominal = parseFloat(document.getElementById('simNominal').value) || 0;
+            const tenor = parseInt(document.getElementById('simTenor').value) || 1;
+            const perBulan = Math.round(nominal / tenor);
+            document.getElementById('simResult').innerText = `Rp ${perBulan.toLocaleString('id-ID')} / bln`;
+        }
+
+        // Toast Helper
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+            }, 3500);
+        }
+
+        // Window Load Initialization
+        window.onload = function() {
+            renderSharingItems();
+            renderLedger();
+            renderGigs();
+        };
+    </script>
+</body>
+</html>
+```[cite: 1]
